@@ -11,101 +11,58 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4510294d23d964fe59443526f1ca7c4b, type: 3}
   m_Name: Welcome
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Meta.Tutorial.Framework.Editor::Meta.Tutorial.Framework.Hub.Pages.Markdown.MetaHubMarkdownPage
   m_displayName: Welcome
   m_hierarchyName: Welcome
   m_context: {fileID: 11400000, guid: e97f2c03783e6f84cb1132856df8dd53, type: 2}
   m_markdownFile: {fileID: 0}
   m_priority: 1001
-  m_overrideMarkdownText: '# Project Phanto - Presence Platform Reference App
-
-
-    Project
+  m_overrideMarkdownText: "# Project Phanto - Presence Platform Reference App\n\nProject
     Phanto is a Mixed Reality (MR) reference app that highlights the latest Presence
-    Platform features, such as scene mesh, Scene Model, and Scene API objects.
-
-
-    This
+    Platform features, such as scene mesh, Scene Model, and Scene API objects.\n\nThis
     codebase serves as a reference and template for MR projects. You can test the
-    experience by building and deploying it to your Meta Quest device.
-
-
-
-    ##
-    Project Description
-
-
-    This project showcases scene mesh functionality, Scene
-    Model integration, Scene API objects, haptic feedback, and mixed reality navigation
-    systems.
-
-
-    Built using the <a href="https://unity.com/">Unity engine</a>
-    with Unity 6 or higher, it includes haptic assets designed with <a href="https://developers.meta.com/horizon/documentation/unity/haptics-studio/">Haptics
-    Studio</a> and integrated using the <a href="https://developers.meta.com/horizon/documentation/unity/unity-haptics-sdk/">Haptics
-    SDK for Unity</a>.
-
-
-
-    ## Dependencies
-
-
-    This project uses the following
-    plugins and software:
-
-
-    - <a href="https://unity.com/download">Unity</a>
-    6 or higher
-
-    - <a href="https://developers.meta.com/horizon/downloads/package/meta-xr-interaction-sdk-ovr-integration/67.0">Meta
-    XR Interaction SDK OVR Integration v67</a>
-
-    - <a href="https://developers.meta.com/horizon/documentation/unity/haptics-studio/">Haptics
-    Studio</a>
-
-    - <a href="https://developers.meta.com/horizon/documentation/unity/unity-haptics-sdk/">Haptics
-    SDK for Unity</a>
-
-    - <a href="https://github.com/darktable/XRGizmos.git">XRGizmos</a>
-
-    -
-    <a href="https://github.com/Tayx94/graphy.git">Graphy</a>
-
-
-    To test this
-    project within Unity, you need:
-
-
-    - <a href="https://www.meta.com/quest/setup/">The
-    Meta Quest App</a>
-
-    - Mac or Windows
-
-
-
-    ## Documentation
-
-
-    More information
-    is available in the sections below:
-
-
-    - <a href="./Documentation/HealthAndSafetyGuidelines.md">Health
-    & Safety Guidelines</a>
-
-    - <a href="./Documentation/DesignFlow.md">Design
-    Flow</a>
-
-    - <a href="./#device-compatibility">Device Compatibility</a>
-
-    -
-    <a href="./Documentation/KeyComponents.md">Key Components</a>
-
-    - <a href="./Documentation/MainScenes.md">Main
-    Scenes</a>
-
-    - <a href="./Documentation/ExampleScenes.md">Example Scenes</a>
-
-
-'
+    experience by building and deploying it to your Meta Quest device.\n\n\n## Project
+    Description\n\nThis project showcases scene mesh functionality, Scene Model integration,
+    Scene API objects, haptic feedback, and mixed reality navigation systems.\n\nBuilt
+    using the <a href=\"https://unity.com/\">Unity engine</a> with Unity 6.3 (6000.3.13f1)
+    or higher, it includes haptic assets designed with <a href=\"https://developers.meta.com/horizon/documentation/unity/haptics-studio/\">Haptics
+    Studio</a> and integrated using the <a href=\"https://developers.meta.com/horizon/documentation/unity/unity-haptics-sdk/\">Haptics
+    SDK for Unity</a>.\n\n\n## Dependencies\n\nThis project uses the following plugins
+    and software:\n\n- <a href=\"https://unity.com/download\">Unity</a> 6.3 (6000.3.13f1)
+    or higher\n- <a href=\"https://assetstore.unity.com/packages/sdk/meta-xr-sdk-9022845\">Meta
+    XR SDK</a> (Unity Package Manager):\n   - Core SDK 210.0.0\n   - Interaction
+    SDK 210.0.0\n   - Interaction SDK OVR Integration 210.0.0\n   - Audio SDK 209.0.0\n  
+    - Haptics SDK 210.0.0\n   - MR Utility Kit 210.0.0\n- <a href=\"https://developers.meta.com/horizon/documentation/unity/xrsim-intro/\">Meta
+    XR Simulator</a> (standalone app)\n- <a href=\"https://developers.meta.com/horizon/documentation/unity/haptics-studio/\">Haptics
+    Studio</a>\n- <a href=\"https://github.com/darktable/XRGizmos.git\">XRGizmos</a>\n-
+    <a href=\"https://github.com/Tayx94/graphy.git\">Graphy</a>\n\nThe Meta XR SDK
+    packages listed above are released under the <a href=\"https://developer.oculus.com/licenses/oculussdk/\">Oculus
+    SDK License Agreement</a>.\n\nTo test this project within Unity, you need:\n\n-
+    <a href=\"https://www.meta.com/quest/setup/\">The Meta Quest App</a>\n- Mac or
+    Windows\n\n\n## Documentation\n\nMore information is available in the sections
+    below:\n\n- <a href=\"./Documentation/HealthAndSafetyGuidelines.md\">Health &
+    Safety Guidelines</a>\n- <a href=\"./Documentation/DesignFlow.md\">Design Flow</a>\n-
+    <a href=\"./#device-compatibility\">Device Compatibility</a>\n- <a href=\"./Documentation/KeyComponents.md\">Key
+    Components</a>\n- <a href=\"./Documentation/MainScenes.md\">Main Scenes</a>\n-
+    <a href=\"./Documentation/ExampleScenes.md\">Example Scenes</a>\n\n\n## Meta
+    VR AI tooling\n\nThis repo provides Meta VR AI tooling through `AGENTS.md`, `.mcp.json`,
+    `.cursor/rules/`, and client-specific instruction files. Use the `metavr` MCP
+    server and Meta VR skill set; install the **Meta VR extension** for VS Code/Cursor
+    separately.\n\nFull toolchain (including Unity skills and per-client install
+    instructions): <a href=\"https://github.com/meta-quest/agentic-tools\">meta-quest/agentic-tools</a>\n\nWith
+    Node.js installed, run the current CLI and configure your AI agent:\n\n```sh\nnpx
+    -y metavr@latest init\n```\n\nOr install the native Meta VR CLI from the public
+    installer:\n\nmacOS / Linux:\n\n```sh\ncurl -fsSL https://developers.meta.com/vr/install-cli/
+    | sh\n```\n\nWindows PowerShell:\n\n```powershell\niwr -useb https://developers.meta.com/vr/install-cli/windows/
+    | iex\n```\n\nAfter a native install, run `metavr init` to configure your AI
+    agent.\n\nThe native CLI runs without Node.js. The project MCP entries in `.mcp.json`,
+    `.cursor/mcp.json` still launch `npx -y metavr@latest`, so those entries require
+    Node.js. `metavr init` sets up global agent configuration; it does not rewrite
+    these project files. An `opencode.jsonc` containing only `instructions` does
+    not define an MCP server entry.\n\nFor a local native override, change only an
+    existing `metavr` entry and preserve other client-specific fields (such as `type`,
+    `enabled`, and `env`, if present). In `.mcp.json`, `.cursor/mcp.json`, set `command`
+    to `\"metavr\"` and `args` to `[\"mcp\", \"server\"]`. Use the executable on
+    `PATH`, not an absolute host path. Keep the override local; the repository defaults
+    remain `npx -y metavr@latest`.\n"
   m_overrideMarkdownRoot: ./

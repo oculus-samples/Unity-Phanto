@@ -10,11 +10,11 @@ This codebase serves as a reference and template for MR projects. You can test t
 
 This project showcases scene mesh functionality, Scene Model integration, Scene API objects, haptic feedback, and mixed reality navigation systems.
 
-Built using the [Unity engine](https://unity.com/) with Unity 6 or higher, it includes haptic assets designed with [Haptics Studio](https://developers.meta.com/horizon/documentation/unity/haptics-studio/) and integrated using the [Haptics SDK for Unity](https://developers.meta.com/horizon/documentation/unity/unity-haptics-sdk/).
+Built using the [Unity engine](https://unity.com/) with Unity 6.3 (6000.3.13f1) or higher, it includes haptic assets designed with [Haptics Studio](https://developers.meta.com/horizon/documentation/unity/haptics-studio/) and integrated using the [Haptics SDK for Unity](https://developers.meta.com/horizon/documentation/unity/unity-haptics-sdk/).
 
 ## How to Run the Project in Unity
 
-1. Use *Unity 6* or higher.
+1. Use *Unity 6.3* (6000.3.13f1) or higher.
 2. Load a [Main Scene](./Documentation/MainScenes.md) or [Example Scene](./Documentation/ExampleScenes.md).
 3. Choose one of three running options:
     - **Quest 3**: Build, deploy, and run the game on your headset.
@@ -34,16 +34,20 @@ Built using the [Unity engine](https://unity.com/) with Unity 6 or higher, it in
 
 This project uses the following plugins and software:
 
-- [Unity](https://unity.com/download) 6 or higher
-- [Meta XR Interaction SDK](https://developers.meta.com/horizon/downloads/package/meta-xr-interaction-sdk-ovr-integration/)
-- [Meta MR Utility Kit](https://developers.meta.com/horizon/documentation/unity/unity-mr-utility-kit-overview/)
-- [Meta Core SDK](https://developers.meta.com/horizon/documentation/unity/unity-core-sdk/)
-- [Meta Audio SDK](https://developers.meta.com/horizon/documentation/unity/meta-xr-audio-sdk-unity/)
-- [Meta XR Simulator](https://developers.meta.com/horizon/documentation/unity/xrsim-intro/)
+- [Unity](https://unity.com/download) 6.3 (6000.3.13f1) or higher
+- [Meta XR SDK](https://assetstore.unity.com/packages/sdk/meta-xr-sdk-9022845) (Unity Package Manager):
+   - Core SDK 210.0.0
+   - Interaction SDK 210.0.0
+   - Interaction SDK OVR Integration 210.0.0
+   - Audio SDK 209.0.0
+   - Haptics SDK 210.0.0
+   - MR Utility Kit 210.0.0
+- [Meta XR Simulator](https://developers.meta.com/horizon/documentation/unity/xrsim-intro/) (standalone app)
 - [Haptics Studio](https://developers.meta.com/horizon/documentation/unity/haptics-studio/)
-- [Haptics SDK for Unity](https://developers.meta.com/horizon/documentation/unity/unity-haptics-sdk/)
 - [XRGizmos](https://github.com/darktable/XRGizmos.git)
 - [Graphy](https://github.com/Tayx94/graphy.git)
+
+The Meta XR SDK packages listed above are released under the [Oculus SDK License Agreement](https://developer.oculus.com/licenses/oculussdk/).
 
 To test this project within Unity, you need:
 
@@ -105,7 +109,7 @@ See the [CONTRIBUTING](./CONTRIBUTING.md) file for information on how to contrib
 
 This repo provides Meta VR AI tooling through `AGENTS.md`, `.mcp.json`, `.cursor/rules/`, and client-specific instruction files. Use the `metavr` MCP server and Meta VR skill set; install the **Meta VR extension** for VS Code/Cursor separately.
 
-Full toolchain (including Unity skills and per-client install instructions): <https://github.com/meta-quest/agentic-tools>
+Full toolchain (including Unity skills and per-client install instructions): [meta-quest/agentic-tools](https://github.com/meta-quest/agentic-tools)
 
 With Node.js installed, run the current CLI and configure your AI agent:
 
