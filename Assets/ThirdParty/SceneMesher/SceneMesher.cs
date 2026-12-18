@@ -459,7 +459,7 @@ public static class SceneMesher
 
         if (sceneGameObject.TryGetComponent<MeshCollider>(out var meshCollider))
         {
-            Physics.BakeMesh(sceneMesh.GetInstanceID(), false, COOKING_OPTIONS);
+            Physics.BakeMesh(sceneMesh.GetEntityId(), false, COOKING_OPTIONS);
             meshCollider.sharedMesh = sceneMesh;
         }
 
