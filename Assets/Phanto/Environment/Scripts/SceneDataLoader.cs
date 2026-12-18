@@ -21,6 +21,8 @@ namespace Phantom.Environment.Scripts
     [MetaCodeSample("Phanto")]
     public class SceneDataLoader : MonoBehaviour
     {
+        private const int MAX_SCENE_LOAD_ATTEMPTS = 3;
+
         public enum SceneDataSource
         {
             SceneApi,
@@ -131,7 +133,7 @@ namespace Phantom.Environment.Scripts
                 case SceneDataSource.SceneApi:
                     _mruk.SceneSettings.DataSource = MRUK.SceneDataSource.DeviceWithJsonFallback;
                     _mruk.SceneSettings.LoadSceneOnStartup = true;
-                    _mruk.LoadSceneFromDevice();
+                    LoadSceneFromDeviceWithRetry();
                     break;
                 // Static mesh data.
                 case SceneDataSource.StaticMeshDataPrefab:
@@ -149,6 +151,24 @@ namespace Phantom.Environment.Scripts
             }
 
             yield return null;
+        }
+
+        /// <summary>
+        /// Load the scene model from the headset, trying again when MR Utility Kit reports a generic failure:
+        /// it aborts a scene discovery that stalls.
+        /// </summary>
+        private async void LoadSceneFromDeviceWithRetry()
+        {
+            for (var attempt = 1; attempt <= MAX_SCENE_LOAD_ATTEMPTS; attempt++)
+            {
+                var result = await _mruk.LoadSceneFromDevice();
+                if (result != MRUK.LoadDeviceResult.Failure || this == null || _mruk == null)
+                {
+                    return;
+                }
+
+                Debug.LogWarning($"{Application.productName}: {nameof(SceneDataLoader)}: loading the scene from the device failed (attempt {attempt} of {MAX_SCENE_LOAD_ATTEMPTS}).");
+            }
         }
 
         public IEnumerator WaitForPrefabSpawned()
