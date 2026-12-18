@@ -30,3 +30,6 @@ Assets/Resources/buildinfo.json.meta
 imgui.ini
 
 .utmp/*
+
+# Local Unity Pipeline editor/session settings
+/ProjectSettings/Packages/com.unity.pipeline/
