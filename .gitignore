@@ -33,3 +33,7 @@ imgui.ini
 
 # Local Unity Pipeline editor/session settings
 /ProjectSettings/Packages/com.unity.pipeline/
+
+# Meta XR SDK AI agent bridge settings (LAN IP and access token)
+/Assets/Resources/DevAgentSettings.asset
+/Assets/Resources/DevAgentSettings.asset.meta

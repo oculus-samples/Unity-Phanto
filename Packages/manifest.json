@@ -1,13 +1,13 @@
 {
   "dependencies": {
     "com.darktable.xrgizmos": "https://github.com/darktable/XRGizmos.git",
-    "com.meta.tutorial.framework": "https://github.com/meta-quest/Unity-UtilityPackages.git?path=com.meta.tutorial.framework",
+    "com.meta.tutorial.framework": "https://github.com/meta-quest/Unity-UtilityPackages.git?path=com.meta.tutorial.framework#com.meta.tutorial.framework-1.0.7",
     "com.meta.xr.depthapi": "https://github.com/oculus-samples/Unity-DepthAPI.git?path=/Packages/com.meta.xr.depthapi",
-    "com.meta.xr.mrutilitykit": "83.0.0",
+    "com.meta.xr.mrutilitykit": "210.0.0",
     "com.meta.xr.sdk.audio": "209.0.0",
-    "com.meta.xr.sdk.core": "83.0.0",
-    "com.meta.xr.sdk.haptics": "83.0.0",
-    "com.meta.xr.sdk.interaction.ovr": "83.0.0",
+    "com.meta.xr.sdk.core": "210.0.0",
+    "com.meta.xr.sdk.haptics": "210.0.0",
+    "com.meta.xr.sdk.interaction.ovr": "210.0.0",
     "com.tayx.graphy": "https://github.com/Tayx94/graphy.git",
     "com.unity.ai.navigation": "2.0.12",
     "com.unity.feature.development": "1.0.2",

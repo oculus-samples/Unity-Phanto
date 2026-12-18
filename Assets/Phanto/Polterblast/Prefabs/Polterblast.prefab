@@ -623,7 +623,6 @@ GameObject:
   - component: {fileID: 3979875655984158904}
   - component: {fileID: 5542004088929838995}
   - component: {fileID: 5705293304595379423}
-  - component: {fileID: 6991259814606765490}
   - component: {fileID: 5713804281436462586}
   m_Layer: 0
   m_Name: GrabObject
@@ -871,21 +870,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   returnHomeTime: 1.5
   returnHomeObject: {fileID: 5435809675244228351}
---- !u!114 &6991259814606765490
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5286642794781787623}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1bedaac29a943f844a7074b53c8bdf9f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _pointable: {fileID: 3979875655984158904}
-  _rigidbody: {fileID: 4993152542487330089}
-  _scaleMassWithSize: 1
 --- !u!114 &5713804281436462586
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -905,9 +889,7 @@ MonoBehaviour:
   _data: {fileID: 0}
   _selector: {fileID: 0}
   _rigidbody: {fileID: 4993152542487330089}
-  _grabCenter: {fileID: 0}
   _grabTarget: {fileID: 0}
-  _velocityCalculator: {fileID: 0}
 --- !u!1 &5435809675244228351
 GameObject:
   m_ObjectHideFlags: 0
