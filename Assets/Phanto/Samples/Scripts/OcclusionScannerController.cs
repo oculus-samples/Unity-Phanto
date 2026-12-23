@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Assertions;
+using UnityEngine.Rendering;
 using Utilities.XR;
 
 [MetaCodeSample("Phanto")]
@@ -18,6 +19,8 @@ public class OcclusionScannerController : MonoBehaviour
 
     private static readonly int DepthScaleId = Shader.PropertyToID(DepthScale);
     private static readonly int RightEyeId = Shader.PropertyToID(RightEye);
+    private static readonly int s_environmentDepthTextureId = Shader.PropertyToID("_EnvironmentDepthTexture");
+    private static readonly int s_hasEnvironmentDepthId = Shader.PropertyToID("_HasEnvironmentDepth");
 
     [SerializeField] private OVRInput.Controller controller = OVRInput.Controller.LTouch;
     [SerializeField] private MeshRenderer meshRenderer;
@@ -37,6 +40,26 @@ public class OcclusionScannerController : MonoBehaviour
 
         // Code only works on the OcclusionScanner shader.
         Assert.IsTrue(_occlusionMaterial.shader.name.Equals(ShaderName, StringComparison.InvariantCultureIgnoreCase));
+    }
+
+    private void OnEnable()
+    {
+        RenderPipelineManager.beginContextRendering += RefreshDepthAvailability;
+    }
+
+    private void OnDisable()
+    {
+        RenderPipelineManager.beginContextRendering -= RefreshDepthAvailability;
+        if (_occlusionMaterial != null)
+        {
+            _occlusionMaterial.SetFloat(s_hasEnvironmentDepthId, 0f);
+        }
+    }
+
+    private void RefreshDepthAvailability(ScriptableRenderContext context, List<Camera> cameras)
+    {
+        _occlusionMaterial.SetFloat(s_hasEnvironmentDepthId,
+            Shader.GetGlobalTexture(s_environmentDepthTextureId) != null ? 1f : 0f);
     }
 
     private void OnDestroy()

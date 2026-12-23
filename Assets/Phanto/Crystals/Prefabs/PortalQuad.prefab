@@ -100,11 +100,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 4500012756717869510}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f41e8388e5af4f4887bc8e3a93ca2ae, type: 3}
+  m_Script: {fileID: 11500000, guid: b4ae11c931a433249b5798f9695f7d60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <DepthBiasValue>k__BackingField: 0.07
-  DoesAffectChildren: 0
+  _depthBias: 0.07
+  _includeChildren: 0
 --- !u!1 &8669933267081092518
 GameObject:
   m_ObjectHideFlags: 0

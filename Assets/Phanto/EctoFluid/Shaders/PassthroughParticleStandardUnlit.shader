@@ -47,7 +47,7 @@ Shader "Passthrough/Particles/Standard Unlit"
     {
         SubShader
         {
-            Tags { "RenderType"="Opaque" "IgnoreProjector"="True" "PreviewType"="Plane" "PerformanceChecks"="False" }
+            Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "IgnoreProjector"="True" "PreviewType"="Plane" "PerformanceChecks"="False" }
 
             BlendOp [_BlendOp], Max
             Blend [_SrcBlend] [_DstBlend], One One
@@ -145,7 +145,7 @@ Shader "Passthrough/Particles/Standard Unlit"
 
             Pass
             {
-                Tags { "LightMode"="ForwardBase" }
+                Tags { "LightMode"="SRPDefaultUnlit" }
 
                 CGPROGRAM
                 //vertInstancingSetup writes to global, not allowed with DXC

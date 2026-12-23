@@ -5,24 +5,25 @@ Shader "MR/OcclusionScanner"
         _MainTex ("Texture", 2D) = "white" {}
         _DepthScale("Depth Scale", Range(-2.0, 2.0)) = 1
         _RightEye("Right Eye", int) = 0 // zero or one only
+        [HideInInspector] _HasEnvironmentDepth("Has Environment Depth", Float) = 0
     }
     SubShader
     {
-        Tags { "RenderType"="Opaque" }
+        Tags { "RenderPipeline"="UniversalPipeline"  "RenderType"="Opaque" }
         LOD 100
 
         Pass
         {
-            CGPROGRAM
+            HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
 
-            #include "UnityCG.cginc"
-            #include "Packages/com.meta.xr.sdk.core/Shaders/EnvironmentDepth/BiRP/EnvironmentOcclusionBiRP.cginc"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            // DepthAPI Environment Occlusion
-            #pragma multi_compile _ HARD_OCCLUSION SOFT_OCCLUSION
+            TEXTURE2D_ARRAY_FLOAT(_EnvironmentDepthTexture);
+            SAMPLER(sampler_EnvironmentDepthTexture);
 
             // source: https://gamedev.stackexchange.com/a/59808
             float3 hsv2rgb(float3 c)
@@ -46,37 +47,39 @@ Shader "MR/OcclusionScanner"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            sampler2D _MainTex;
-            float4 _MainTex_ST;
-            float _DepthScale;
-            float _RightEye;
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                float _DepthScale;
+                float _RightEye;
+                float _HasEnvironmentDepth;
+            CBUFFER_END
 
             v2f vert (appdata v)
             {
                 v2f o;
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.vertex = UnityObjectToClipPos(v.vertex);
+                o.vertex = TransformObjectToHClip(v.vertex.xyz);
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
                 return o;
             }
 
-            fixed4 frag (v2f i) : SV_Target
+            half4 frag (v2f i) : SV_Target
             {
-                // This is an effect displayed on a 2D object.
-                // Toggle whether we want to see left or right depth camera output
-                unity_StereoEyeIndex.x = _RightEye;
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
-                #if defined(HARD_OCCLUSION) || defined(SOFT_OCCLUSION)
-                float envDepth = SampleEnvironmentDepth(i.uv) * _DepthScale;
-                #else
-                float envDepth = 0.5 * _DepthScale;
-                #endif
+                float depth = 0.5;
+                if (_HasEnvironmentDepth > 0.5)
+                {
+                    // Display the selected depth camera in both render eyes, even in occlusion mode None.
+                    depth = SAMPLE_TEXTURE2D_ARRAY(_EnvironmentDepthTexture, sampler_EnvironmentDepthTexture,
+                        i.uv, (int)_RightEye).r;
+                }
 
-                fixed4 col = fixed4(hsv2rgb(float3(envDepth, 1, 1)), 1);
+                half4 col = half4(hsv2rgb(float3(depth * _DepthScale, 1, 1)), 1);
                 return col;
             }
-            ENDCG
+            ENDHLSL
         }
     }
 }

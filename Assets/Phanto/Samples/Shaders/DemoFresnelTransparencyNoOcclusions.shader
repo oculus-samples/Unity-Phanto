@@ -13,67 +13,70 @@ Shader "Phanto/DemoFresnelTransparencyNoOcclusion"
     }
     SubShader
     {
-        Tags
-        {
-            "Queue"="Transparent"
-            "RenderType"="Transparent"
-        }
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
         LOD 200
+        Cull Back
+
+        HLSLINCLUDE
+        #include "../../Shaders/PhantoLitInput.hlsl"
+        ENDHLSL
+
+        // Intentionally use two forward draw tags; the depth draw must precede the color draw.
+        Pass
+        {
+            Name "CameraDepth"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex PhantoDepthVertex
+            #pragma fragment PhantoDepthFragment
+            #pragma multi_compile_instancing
+            #include "../../Shaders/PhantoCameraDepth.hlsl"
+            ENDHLSL
+        }
 
         Pass
         {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+            ZWrite Off
+            ZTest LEqual
+            Blend One OneMinusSrcAlpha
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex PhantoLitVertex
+            #pragma fragment PhantoLitFragment
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #define _SURFACE_TYPE_TRANSPARENT 1
+            #define _ALPHAPREMULTIPLY_ON 1
+            #include "../../Shaders/PhantoLitForward.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
             ZWrite On
+            ZTest LEqual
             ColorMask 0
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex ShadowPassVertex
+            #pragma fragment ShadowPassFragment
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            ENDHLSL
         }
-
-        Cull Back
-        ZWrite On
-        Blend SrcAlpha OneMinusSrcAlpha
-
-        CGPROGRAM
-        // Physically based Standard lighting model, and enable shadows on all light types
-        #pragma surface surf Standard fullforwardshadows alpha
-
-        #include "UnityCG.cginc"
-        // Use shader model 3.0 target, to get nicer looking lighting
-        #pragma target 3.0
-
-        struct Input
-        {
-            float2 uv_MainTex;
-            float2 uv_EmissiveTex;
-            float2 uv_RimTex;
-            float3 viewDir;
-
-            float3 worldPos;
-        };
-
-        fixed4 _Color;
-        half _Alpha;
-        sampler2D _MainTex;
-        half _Glossiness;
-        sampler2D _EmissiveTex;
-        fixed4 _RimColor;
-        sampler2D _RimTex;
-        half _RimIntensity;
-
-        void surf (Input IN, inout SurfaceOutputStandard o)
-        {
-            fixed4 c = tex2D (_MainTex, IN.uv_MainTex) * _Color;
-            o.Albedo = c.rgb;
-            o.Alpha = c.a;
-            o.Alpha = _Alpha * c.a;
-            o.Smoothness = _Glossiness;
-
-            o.Normal = float3(0, 0, 1);
-
-
-            half rimTerm = 1.0 - saturate(dot(normalize(IN.viewDir), o.Normal));
-            o.Emission = tex2D(_EmissiveTex, IN.uv_EmissiveTex)
-                + _RimColor * tex2D(_RimTex, IN.uv_RimTex) * smoothstep(0.0, 1.0, rimTerm * _RimIntensity);
-
-        }
-        ENDCG
     }
-    FallBack "Diffuse"
+    FallBack Off
 }

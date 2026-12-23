@@ -9,7 +9,7 @@ Shader "Phanto/CrystalPortal"
     }
     SubShader
     {
- 		Tags { "Queue"="Transparent"  "RenderType"="Transparent"}
+ 		Tags { "RenderPipeline"="UniversalPipeline"  "Queue"="Transparent"  "RenderType"="Transparent"}
         ZWrite Off
         Blend One OneMinusSrcAlpha
         Cull back
@@ -18,37 +18,45 @@ Shader "Phanto/CrystalPortal"
         Pass
         {
 
-            CGPROGRAM
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
 
-            #include "UnityCG.cginc"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct appdata
             {
                 float4 vertex : POSITION;
                 float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct v2f
             {
                 float2 uv : TEXCOORD0;
                 float4 vertex : SV_POSITION;
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            static const float PI = 3.14159265f;
+            static const float PORTAL_PI = 3.14159265f;
             static const float uBound = 0.47f;
             static const float vBound = 0.47f;
             static const float roundness = 0.05f;
 
-            sampler2D _MainTex;
-            float4 _MainTex_ST, _color;
-            float _speed, _distort;
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST, _color;
+                float _speed, _distort;
+            CBUFFER_END
 
             v2f vert (appdata v)
             {
                 v2f o;
-                o.vertex = UnityObjectToClipPos(v.vertex);
+                UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                o.vertex = TransformObjectToHClip(v.vertex.xyz);
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
                 return o;
             }
@@ -62,23 +70,24 @@ Shader "Phanto/CrystalPortal"
                 return min(max(q.x,q.y),0.0) + length(max(q,0.0)) - r.x;
             }
 
-            fixed4 frag (v2f i) : SV_Target
+            half4 frag (v2f i) : SV_Target
             {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 // center the coordinate system
                 float2 p = i.uv - 0.5f;
 
                 // create a radial matte
-                float rad = 2*(atan2(p.x, p.y) + PI) / (2*PI);
-                rad = 1-saturate((rad + _Time.x*_speed) %1);
+                float rad = 2*(atan2(p.x, p.y) + PORTAL_PI) / (2*PORTAL_PI);
+                rad = 1-saturate(fmod(rad + _Time.x*_speed, 1.0f));
 
                 // create a distortion field by indexing into the noise texture
-                float4 noise = tex2D(_MainTex, float2(0.5,rad));
+                float4 noise = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, float2(0.5,rad));
                 noise *= _distort;
 
                 // create a box-shaped signed distance field
                 float2 si = float2(uBound,vBound);
-                p += p*noise;
-                float d = -sdRoundBox(p,si,roundness);
+                p += p*noise.xy;
+                float d = -sdRoundBox(p,si,roundness.xxxx);
 	            d = 1.0 - exp(-6.0*(d));
 
                 // tail off the thickness as you move around the periphery
@@ -91,7 +100,7 @@ Shader "Phanto/CrystalPortal"
 
                 return compC;
             }
-            ENDCG
+            ENDHLSL
         }
     }
 }

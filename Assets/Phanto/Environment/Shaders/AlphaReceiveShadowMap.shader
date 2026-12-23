@@ -13,137 +13,115 @@ Shader "MR/AlphaReceiveShadowMap"
     }
     SubShader
     {
-        Tags {
+        Tags
+        {
+            "RenderPipeline"="UniversalPipeline"
             "RenderType"="Opaque"
             "Queue"="Geometry-1500"
             "IgnoreProjector"="True"
             "PreviewType"="Plane"
-            "LightMode" = "ForwardBase"
         }
         LOD 200
-
-        Pass
-        {
-            // Reserve the z buffer for invisible occluder (scene mesh)
-            ZWrite On
-            ColorMask 0
-        }
-
-        Lighting Off
-        ColorMask RGBA
-        Blend SrcAlpha OneMinusSrcAlpha
         Cull Back
-        ZWrite Off
 
-        Pass
-        {
-            CGPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            #pragma multi_compile_instancing
-            #pragma multi_compile _ HARD_OCCLUSION SOFT_OCCLUSION
-
-            #define SHADOWS_SCREEN
-            #include "AutoLight.cginc"
-            #include "UnityCG.cginc"
-            #include "Packages/com.meta.xr.sdk.core/Shaders/EnvironmentDepth/BiRP/EnvironmentOcclusionBiRP.cginc"
-
-            struct appdata
-            {
-                float4 vertex : POSITION;
-                float2 uv : TEXCOORD0;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-
-            struct v2f
-            {
-                float2 uv : TEXCOORD0;
-                SHADOW_COORDS(5)
-                float4 pos : SV_POSITION;
-                META_DEPTH_VERTEX_OUTPUT(3)
-
-                float4 screenPos : TEXCOORD1;
-
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-                UNITY_VERTEX_OUTPUT_STEREO
-            };
-
-            sampler2D _MainTex;
+        CBUFFER_START(UnityPerMaterial)
             float4 _MainTex_ST;
             float _ShadowAlpha;
             float4 _ShadowColor;
             float4 _BaseColor;
             float _EnvironmentDepthBias;
+        CBUFFER_END
+        ENDHLSL
 
-            v2f vert (appdata v)
-            {
-                v2f o;
-                UNITY_SETUP_INSTANCE_ID(v);
-                UNITY_INITIALIZE_OUTPUT(v2f, o);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.pos = UnityObjectToClipPos(v.vertex);
-                META_DEPTH_INITIALIZE_VERTEX_OUTPUT(o, v.vertex);
-                o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-
-                o.screenPos = ComputeScreenPos(o.pos);
-                TRANSFER_SHADOW(o);
-                return o;
-            }
-
-            float4 frag (v2f i) : SV_Target
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                float4 col = _BaseColor;
-
-                half e = 1 - unitySampleShadow(i._ShadowCoord);
-
-                col.rgb = lerp(col.xyz, _ShadowColor, e);
-                col.a = lerp(0, 1, e) * _ShadowAlpha;
-
-                // only do occlusion test if fragment is visible
-                if (col.a > 0.000001)
-                {
-                    float2 screenUV = i.screenPos.xy / i.screenPos.w;
-                    float occlusionValue = META_DEPTH_GET_OCCLUSION_VALUE_WORLDPOS(i.posWorld, _EnvironmentDepthBias);
-                    col.a *= occlusionValue;
-                }
-
-                return col;
-            }
-            ENDCG
-        }
-// Shadow caster pass: discard all fragments
+        // Intentionally use two forward draw tags; the scene mesh reserves depth before blending shadows.
         Pass
         {
-            Name "ShadowCaster"
-            Tags { "LightMode" = "ShadowCaster" }
-            CGPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma multi_compile_shadowcaster
-            #include "UnityCG.cginc"
-            struct appdata
+            Name "CameraDepth"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex PhantoDepthVertex
+            #pragma fragment PhantoDepthFragment
+            #pragma multi_compile_instancing
+            #include "../../Shaders/PhantoCameraDepth.hlsl"
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ReceiveShadow"
+            Tags { "LightMode"="UniversalForward" }
+            ZWrite Off
+            ZTest LEqual
+            ColorMask RGBA
+            Blend SrcAlpha OneMinusSrcAlpha
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex ReceiveShadowVertex
+            #pragma fragment ReceiveShadowFragment
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ HARD_OCCLUSION SOFT_OCCLUSION
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            #include "Packages/com.meta.xr.sdk.core/Shaders/EnvironmentDepth/URP/EnvironmentOcclusionURP.hlsl"
+
+            struct Attributes
             {
-                float4 vertex : POSITION;
+                float3 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
-            struct v2f
+
+            struct Varyings
             {
-                float4 pos : SV_POSITION;
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
             };
-            v2f vert(appdata v)
+
+            Varyings ReceiveShadowVertex(Attributes input)
             {
-                v2f o;
-                o.pos = UnityObjectToClipPos(v.vertex);
-                return o;
+                Varyings output = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, output);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+                output.positionCS = TransformObjectToHClip(input.positionOS);
+                output.positionWS = TransformObjectToWorld(input.positionOS);
+                return output;
             }
-            float4 frag(v2f i) : SV_Target
+
+            float4 ReceiveShadowFragment(Varyings input) : SV_Target
             {
-                discard; // Prevents shadow casting
-                return 0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
+                half shadow = 0.0h;
+            #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+                float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
+                shadow = 1.0h - MainLightShadow(shadowCoord, input.positionWS, half4(1, 1, 1, 1), half4(0, 0, 0, 0));
+            #endif
+                float4 color;
+                color.rgb = lerp(_BaseColor.rgb, _ShadowColor.rgb, shadow);
+                color.a = shadow * _ShadowAlpha;
+            #if defined(HARD_OCCLUSION) || defined(SOFT_OCCLUSION)
+                if (color.a > 0.000001)
+                {
+                    float visibility = META_DEPTH_GET_OCCLUSION_VALUE_WORLDPOS(input.positionWS, _EnvironmentDepthBias);
+                    color.a *= visibility;
+                }
+            #endif
+                return color;
             }
-            ENDCG
+            ENDHLSL
         }
     }
-    FallBack "VertexLit"
+    FallBack Off
 }

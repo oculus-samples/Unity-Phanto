@@ -16,7 +16,7 @@ Shader "Phanto/PhantoLight"
     }
     SubShader
     {
-        Tags { "Queue" = "Geometry-1400"  "RenderType"="Transparent" }
+        Tags { "RenderPipeline"="UniversalPipeline"  "Queue" = "Geometry-1400"  "RenderType"="Transparent" }
         ZWrite Off
         Blend One OneMinusSrcAlpha
         Cull Back
@@ -24,7 +24,7 @@ Shader "Phanto/PhantoLight"
 
         Pass
         {
-            CGPROGRAM
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
 
@@ -32,8 +32,8 @@ Shader "Phanto/PhantoLight"
             #pragma multi_compile_instancing
 
             #pragma multi_compile _ HARD_OCCLUSION SOFT_OCCLUSION
-            #include "UnityCG.cginc"
-            #include "Packages/com.meta.xr.sdk.core/Shaders/EnvironmentDepth/BiRP/EnvironmentOcclusionBiRP.cginc"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.meta.xr.sdk.core/Shaders/EnvironmentDepth/URP/EnvironmentOcclusionURP.hlsl"
 
             struct appdata
             {
@@ -46,7 +46,7 @@ Shader "Phanto/PhantoLight"
             {
                 float2 uv : TEXCOORD0;
                 float4 vertex : SV_POSITION;
-                float4 wPos : TEXCOORD1;
+                float3 wPos : TEXCOORD1;
 
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
@@ -56,11 +56,12 @@ Shader "Phanto/PhantoLight"
             {
                 v2f o;
                 UNITY_SETUP_INSTANCE_ID(v);
-                UNITY_INITIALIZE_OUTPUT(v2f, o);
+                ZERO_INITIALIZE(v2f, o);
+                UNITY_TRANSFER_INSTANCE_ID(v, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.vertex = UnityObjectToClipPos(v.vertex);
+                o.vertex = TransformObjectToHClip(v.vertex.xyz);
                 o.uv = v.uv;
-                o.wPos = mul(unity_ObjectToWorld, v.vertex);
+                o.wPos = TransformObjectToWorld(v.vertex.xyz);
 
                 return o;
             }
@@ -77,26 +78,33 @@ Shader "Phanto/PhantoLight"
                 return pow( 4.0*x*(1.0-x), k );
             }
 
-            samplerCUBE _FXtex;
-            float _Radius, _Strength, _Falloff, _Rot;
+            TEXTURECUBE(_FXtex);
+            SAMPLER(sampler_FXtex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float _Radius, _Strength, _Falloff, _Rot;
+                float _DepthBias;
+                float4 _Lowlight, _Midlight, _Highlight;
+            CBUFFER_END
+
             float4 _SourcePos;
             float4x4 _TextureRotation;
-            float _Blend, _DepthBias;
-            float4 _Lowlight, _Midlight, _Highlight;
+            float _Blend;
 
-            fixed4 frag (v2f i) : SV_Target
+            half4 frag (v2f i) : SV_Target
             {
+                UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
                 // NOTE: If you're debugging this shader set _SourcePos.w to 1.0f to see the effect.
                 float s = _Strength * _SourcePos.w;
 
-                float3 v = i.wPos - _SourcePos;
+                float3 v = i.wPos - _SourcePos.xyz;
                 float d = spot(v, _Radius, s, _Falloff);
 
-                float f1 = texCUBE(_FXtex, normalize(v)).r;
-                v = mul(_TextureRotation, v);
-                float f2 = texCUBE(_FXtex, normalize(v)).r;
+                float f1 = SAMPLE_TEXTURECUBE(_FXtex, sampler_FXtex, normalize(v)).r;
+                v = mul((float3x3)_TextureRotation, v);
+                float f2 = SAMPLE_TEXTURECUBE(_FXtex, sampler_FXtex, normalize(v)).r;
 
                 float f = f1 * _Blend + f2 * (1-_Blend);
 
@@ -112,7 +120,7 @@ Shader "Phanto/PhantoLight"
 
                 return col;
             }
-            ENDCG
+            ENDHLSL
         }
     }
 
